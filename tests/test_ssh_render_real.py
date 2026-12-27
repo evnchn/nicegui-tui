@@ -134,6 +134,9 @@ async def test_ssh_renders_and_handles_keystrokes() -> None:
                 f"missing counter label; stripped head={text1[:400]!r}"
             )
 
+            # The loop belongs to NiceGUI's web server: a session must not leave Textual's task factory on it.
+            assert loop.get_task_factory() is None
+
             # Phase 2: focus the button and activate it.
             # Tab should focus the first focusable widget (the button, since
             # the label isn't focusable). Enter presses it.
