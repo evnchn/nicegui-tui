@@ -142,6 +142,12 @@ class TuiApp(App):
     def __init__(self, tui_client: "TuiClient", **kwargs: Any) -> None:
         super().__init__(**kwargs)
         self._tui_client = tui_client
+        self._host_task_factory = asyncio.get_running_loop().get_task_factory()
+
+    async def _process_messages(self, *args: Any, **kwargs: Any) -> None:
+        # Textual's run_async has just put its eager task factory on this loop, but the loop is NiceGUI's.
+        asyncio.get_running_loop().set_task_factory(self._host_task_factory)
+        await super()._process_messages(*args, **kwargs)
 
     def action_open_routes(self) -> None:
         routes = self._tui_client.collect_sub_page_routes()
